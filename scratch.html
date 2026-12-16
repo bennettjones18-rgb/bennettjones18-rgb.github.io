@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kings Fan Page | Bennett Jones</title>
+  <link rel="stylesheet" href="css/scratch.css">
+</head>
+<body>
+
+  <div class="banner" id="top">
+    <h1>Sacramento Kings Fan Zone</h1>
+    <p>My favorite team, and the rookie point guard I can't stop watching: Darius Acuff Jr.</p>
+  </div>
+
+  <div class="topnav">
+    <!-- On-page anchors -->
+    <a href="#why">Why the Kings</a>
+    <a href="#acuff">Darius Acuff Jr.</a>
+    <a href="#video">Highlights</a>
+    <a href="#stats">Rookie Stats</a>
+    <!-- Links to my other pages -->
+    <a href="index.html">Professional Site</a>
+    <a href="econ-game.html">Econ Web App</a>
+  </div>
+
+  <div class="container">
+
+    <div class="full-width">
+      <img src="images/court-beam.png" alt="Illustration of a purple basketball court with a basketball under a beam of light" class="hero-image">
+      <p class="caption">"Light the Beam": after every Kings win, a purple beam shoots into the sky above Golden 1 Center.</p>
+    </div>
+
+    <div class="main-column">
+
+      <div class="card" id="why">
+        <h2>Why I Root for the Kings</h2>
+        <p>
+          I grew up in Granite Bay, just outside Sacramento, so the Kings have always been my team. Sacramento is a
+          one-team town in the major leagues, and the whole region rallies around the purple and silver. The Kings
+          have had plenty of rough seasons, which makes every good stretch feel even bigger.
+        </p>
+        <p>A quick timeline of how the franchise got here:</p>
+        <ol>
+          <li>Rochester Royals era
+            <ul>
+              <li>Joined the NBA in 1948</li>
+              <li>Won the franchise's only NBA championship in 1951</li>
+            </ul>
+          </li>
+          <li>On the move
+            <ul>
+              <li>Cincinnati Royals (1957)</li>
+              <li>Kansas City Kings (1972)</li>
+              <li>Arrived in Sacramento in 1985</li>
+            </ul>
+          </li>
+          <li>The modern Kings
+            <ul>
+              <li>Golden 1 Center opened downtown in 2016</li>
+              <li>"Light the Beam" became the rallying cry of the 2022–23 season</li>
+              <li>That 2023 playoff run ended a 16-season postseason drought</li>
+            </ul>
+          </li>
+          <li>The rebuild
+            <ul>
+              <li>Drafted Darius Acuff Jr. 7th overall in 2026</li>
+              <li>Handed him the keys as the starting point guard from opening night</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <div class="card" id="acuff">
+        <h2>Darius Acuff Jr.</h2>
+        <p>
+          Acuff is a 6'2" point guard from Detroit who played his college ball at Arkansas. The Kings took him with the
+          No. 7 pick in the 2026 NBA Draft, and in a rebuilding season he's been the centerpiece of the offense,
+          scoring from all three levels and running the team as a 19-year-old.
+        </p>
+        <p>
+          What makes him fun to watch: he isn't afraid of the big moment. He dropped 34 points and 14 assists in his
+          fifth career game and a career-high 38 points (with 9 threes) two nights later in Memphis.
+        </p>
+      </div>
+
+      <div class="card" id="video">
+        <h2>Highlights: Acuff's Top Plays So Far</h2>
+        <div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/5aAVFYJWNbQ"
+                  title="Darius Acuff Jr. Is Off To A CRAZY Start! | TOP PLAYS So Far"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen></iframe>
+        </div>
+        <p class="caption">Video from the NBA's official YouTube channel.</p>
+      </div>
+
+    </div>
+
+    <div class="sidebar">
+      <div class="card">
+        <h3>Acuff at a Glance</h3>
+        <div class="stat-row"><span>Points / game</span><span class="stat-value">25.5</span></div>
+        <div class="stat-row"><span>Assists / game</span><span class="stat-value">6.8</span></div>
+        <div class="stat-row"><span>Rebounds / game</span><span class="stat-value">3.7</span></div>
+        <div class="stat-row"><span>FG%</span><span class="stat-value">40.9%</span></div>
+        <div class="stat-row"><span>3P%</span><span class="stat-value">33.8%</span></div>
+        <div class="stat-row"><span>FT%</span><span class="stat-value">85.8%</span></div>
+        <div class="stat-row"><span>Season high</span><span class="stat-value">38 pts</span></div>
+        <p class="caption" style="color:#d9d4e2;">First 24 games of 2026–27 (through Dec. 13). Source: Basketball-Reference.</p>
+      </div>
+      <div class="card">
+        <h3>Explore More</h3>
+        <p>Check out my professional site or try the economics game I built with AI.</p>
+        <a class="button silver" href="index.html">Professional Site</a>
+        <a class="button silver" href="econ-game.html">Play the Econ Game</a>
+      </div>
+    </div>
+
+    <div class="full-width card" id="stats">
+      <h2>Interactive: Acuff's Rookie Season, Game by Game</h2>
+      <p>Hover over any bar to see that night's result, minutes, assists, rebounds, and plus/minus. Orange bars are Kings wins.</p>
+      <div class="tableau-wrapper">
+        <tableau-viz id="acuffViz"
+                     src="https://public.tableau.com/views/DariusAcuffJrRookieSeason/AcuffPointsPerGame"
+                     width="100%" height="620"
+                     hide-tabs
+                     toolbar="bottom">
+        </tableau-viz>
+      </div>
+      <p><a href="#top">Back to top ↑</a></p>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <p>Built from scratch by Bennett Jones · <a href="index.html">Return to my professional site</a> · <a href="econ-game.html">Econ Web App</a></p>
+  </div>
+
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</body>
+</html>

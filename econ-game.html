@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Shock! | A Supply &amp; Demand Game</title>
+<style>
+  :root {
+    --navy: #13294b; --navy-dark: #0b1a33; --navy-light: #1f3d6b;
+    --gold: #c9a227; --paper: #f6f8fb; --ink: #1d2433;
+    --demand: #2563eb; --supply: #d9480f; --good: #1a8f4c; --bad: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--paper); color: var(--ink); }
+  header { background: linear-gradient(135deg, var(--navy-dark), var(--navy-light)); color: #fff; padding: 22px 20px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-family: Georgia, serif; font-size: 1.9rem; }
+  header p { margin: 4px 0 0; color: #cdd6e6; }
+  header a { color: #fff; text-decoration: none; border: 2px solid #fff; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+  header a:hover { background: #fff; color: var(--navy); }
+
+  .scorebar { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px auto 0; max-width: 1100px; padding: 0 20px; }
+  .pill { background: #fff; border-radius: 999px; padding: 8px 16px; box-shadow: 0 2px 8px rgba(19,41,75,.08); font-weight: 600; }
+  .pill span { color: var(--navy); font-size: 1.1rem; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; }
+  .panel { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 8px 24px rgba(19,41,75,.08); }
+  canvas { width: 100%; height: auto; display: block; border-radius: 10px; background: #fff; }
+  .legend { display: flex; gap: 16px; font-size: .9rem; margin-top: 8px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 18px; height: 4px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+
+  .round-label { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; color: var(--gold); font-weight: 700; }
+  .headline { font-family: Georgia, serif; font-size: 1.35rem; color: var(--navy); margin: 6px 0 4px; }
+  .market { color: #5b6578; margin-bottom: 14px; }
+  .step-title { font-weight: 700; margin: 16px 0 8px; color: var(--navy); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button { font: inherit; cursor: pointer; border-radius: 9px; border: 2px solid var(--navy); background: #fff; color: var(--navy); padding: 10px 12px; font-weight: 600; transition: background .15s, transform .1s; }
+  button:hover:not(:disabled) { background: #e8edf5; }
+  button:active:not(:disabled) { transform: scale(.98); }
+  button.selected { background: var(--navy); color: #fff; }
+  button.correct { background: var(--good); border-color: var(--good); color: #fff; }
+  button.wrong { background: var(--bad); border-color: var(--bad); color: #fff; }
+  button:disabled { cursor: default; opacity: .9; }
+  .primary { background: var(--gold); border-color: var(--gold); color: var(--navy-dark); width: 100%; margin-top: 14px; padding: 12px; }
+  .primary:hover:not(:disabled) { background: #b38f1f; }
+
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  input[type=range] { flex: 1; accent-color: var(--navy); }
+  .price-tag { font-weight: 700; min-width: 70px; text-align: right; color: var(--navy); font-size: 1.1rem; }
+
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; background: #eef3fa; border-left: 5px solid var(--navy); display: none; }
+  .feedback.good { border-color: var(--good); background: #eaf7ef; }
+  .feedback.bad { border-color: var(--bad); background: #fbecea; }
+  .hidden { display: none; }
+
+  .final { text-align: center; padding: 30px 10px; }
+  .final .big { font-size: 3rem; font-family: Georgia, serif; color: var(--navy); margin: 8px 0; }
+  .howto { max-width: 1100px; margin: 0 auto 30px; padding: 0 20px; color: #5b6578; font-size: .95rem; }
+  footer { text-align: center; padding: 18px; color: #5b6578; }
+  footer a { color: var(--navy); font-weight: 600; }
+
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Market Shock!</h1>
+      <p>A supply &amp; demand game. Read the headline, shift the right curve, find the new equilibrium.</p>
+    </div>
+    <a href="scratch.html">← Back to my scratch page</a>
+  </div>
+</header>
+
+<div class="scorebar">
+  <div class="pill">Round <span id="roundNum">1</span> / <span id="roundTotal">8</span></div>
+  <div class="pill">Score <span id="score">0</span></div>
+  <div class="pill">Streak <span id="streak">0</span> 🔥</div>
+  <div class="pill">Best <span id="best">0</span></div>
+</div>
+
+<main>
+  <section class="panel">
+    <canvas id="graph" width="640" height="500" aria-label="Supply and demand graph"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--demand)"></i>Demand</span>
+      <span><i style="background:var(--supply)"></i>Supply</span>
+      <span><i style="background:#9aa3b2"></i>Before the shock</span>
+      <span><i style="background:var(--gold)"></i>Your price guess</span>
+    </div>
+  </section>
+
+  <section class="panel" id="play">
+    <div class="round-label" id="roundType">Breaking news</div>
+    <div class="headline" id="headline"></div>
+    <div class="market" id="market"></div>
+
+    <div id="step1">
+      <div class="step-title">Step 1: Which curve shifts, and which way?</div>
+      <div class="choices">
+        <button data-shift="D+">Demand increases →</button>
+        <button data-shift="D-">← Demand decreases</button>
+        <button data-shift="S+">Supply increases →</button>
+        <button data-shift="S-">← Supply decreases</button>
+      </div>
+    </div>
+
+    <div id="step2" class="hidden">
+      <div class="step-title">Step 2: Where does the new price settle?</div>
+      <p style="margin:0 0 8px;color:#5b6578">Drag the slider until the gold line sits where the new curves cross.</p>
+      <div class="slider-row">
+        <input type="range" id="priceSlider" min="0" max="100" step="0.5">
+        <div class="price-tag" id="priceTag">$0</div>
+      </div>
+      <button class="primary" id="lockPrice">Lock in price</button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+    <button class="primary hidden" id="nextBtn">Next headline →</button>
+  </section>
+</main>
+
+<div class="howto">
+  <strong>How scoring works:</strong> 50 points for picking the right shift, up to 50 more for how close your price lands to the
+  new equilibrium. Get the shift right three times in a row and every round after that earns a 1.5× streak bonus.
+</div>
+
+<footer>
+  Built by Bennett Jones with help from AI · <a href="scratch.html">Scratch page</a> · <a href="index.html">Professional site</a>
+</footer>
+
+<script>
+// ---------- Scenario bank ----------
+// shift: D+ / D- / S+ / S-   — each one is a real-world-style headline
+const SCENARIOS = [
+  { market: "Market for oranges", headline: "A hard freeze wipes out a third of Florida's orange groves.", shift: "S-",
+    why: "The freeze destroys productive capacity, so sellers can offer fewer oranges at every price. Supply shifts left: price rises, quantity falls." },
+  { market: "Market for electric cars", headline: "Gas prices jump to $6 a gallon nationwide.", shift: "D+",
+    why: "Gasoline-powered cars and EVs are substitutes. Pricier gas makes EVs more attractive, so demand shifts right: price and quantity both rise." },
+  { market: "Market for smartphones", headline: "A new chip factory cuts the cost of processors in half.", shift: "S+",
+    why: "Cheaper inputs lower production costs, so firms supply more at every price. Supply shifts right: price falls, quantity rises." },
+  { market: "Market for hot dogs at Golden 1 Center", headline: "The Kings move a home game to a 10 a.m. tip-off.", shift: "D-",
+    why: "Fewer fans want a hot dog at breakfast time. A change in tastes/timing shifts demand left: price and quantity both fall." },
+  { market: "Market for ski passes in Utah", headline: "Record snowfall is forecast for the whole season.", shift: "D+",
+    why: "Better expected conditions raise how much skiers value a pass. Demand shifts right: price and quantity both rise." },
+  { market: "Market for wheat", headline: "Government announces a new $1-per-bushel subsidy for wheat farmers.", shift: "S+",
+    why: "A per-unit subsidy lowers producers' effective costs, so supply shifts right: price falls, quantity rises." },
+  { market: "Market for coffee", headline: "A major study links daily coffee to a longer life.", shift: "D+",
+    why: "Good news about a product changes consumer preferences. Demand shifts right: price and quantity both rise." },
+  { market: "Market for beef", headline: "A drought forces ranchers to sell off their herds early, shrinking future cattle supply.", shift: "S-",
+    why: "With fewer cattle available to raise and sell, supply shifts left: price rises, quantity falls." },
+  { market: "Market for butter", headline: "The price of margarine (a substitute) falls by 40%.", shift: "D-",
+    why: "When a substitute gets cheaper, buyers switch to it. Demand for butter shifts left: price and quantity both fall." },
+  { market: "Market for LSAT prep books", headline: "Law school applications surge to an all-time high.", shift: "D+",
+    why: "More test-takers means more buyers in the market. Demand shifts right: price and quantity both rise." },
+  { market: "Market for apartments in Provo", headline: "Three new 500-unit apartment complexes finish construction.", shift: "S+",
+    why: "More units available at every rent level means supply shifts right: rent falls, quantity rented rises." },
+  { market: "Market for steel", headline: "A 25% tariff is placed on imported steel.", shift: "S-",
+    why: "Foreign steel becomes more expensive to sell here, so total supply in the domestic market shifts left: price rises, quantity falls." },
+  { market: "Market for used textbooks", headline: "Professors switch the course to a free online textbook.", shift: "D-",
+    why: "Students no longer need to buy the book. Demand shifts left: price and quantity both fall." },
+  { market: "Market for avocados", headline: "Avocado growers in Mexico get a bumper crop thanks to perfect weather.", shift: "S+",
+    why: "Great growing conditions raise output at every price. Supply shifts right: price falls, quantity rises." },
+  { market: "Market for gym memberships", headline: "It's January 1st and everyone made a New Year's resolution.", shift: "D+",
+    why: "Seasonal preference changes push demand right: price and quantity both rise." },
+  { market: "Market for airline tickets", headline: "Jet fuel prices double overnight.", shift: "S-",
+    why: "Fuel is a major input. Higher input costs shift supply left: price rises, quantity falls." }
+];
+
+const ROUNDS = 8;
+const SHIFT_SIZE = 18;          // how far a curve shifts (in price units)
+const PRICE_MAX = 100, QTY_MAX = 100;
+
+// Linear curves:  Demand  P = a - b*Q      Supply  P = c + d*Q
+let base, current, scenario, deck, round = 0, score = 0, streak = 0, chosenShift = null, guess = null, phase = "shift";
+let best = 0;
+try { best = Number(localStorage.getItem("marketShockBest")) || 0; } catch (e) {}
+document.getElementById("best").textContent = best;
+document.getElementById("roundTotal").textContent = ROUNDS;
+
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function rand(lo, hi) { return lo + Math.random() * (hi - lo); }
+
+function equilibrium(m) { const q = (m.a - m.c) / (m.b + m.d); return { q, p: m.a - m.b * q }; }
+
+function applyShift(m, s) {
+  const n = { ...m };
+  // A rightward shift of demand raises the intercept; a rightward shift of supply lowers it.
+  if (s === "D+") n.a += SHIFT_SIZE;
+  if (s === "D-") n.a -= SHIFT_SIZE;
+  if (s === "S+") n.c -= SHIFT_SIZE;
+  if (s === "S-") n.c += SHIFT_SIZE;
+  return n;
+}
+
+function newMarket() {
+  // Keep equilibrium comfortably inside the graph before and after any shift
+  while (true) {
+    const m = { a: rand(72, 88), b: rand(0.55, 0.9), c: rand(12, 28), d: rand(0.45, 0.85) };
+    const e = equilibrium(m);
+    if (e.p > 32 && e.p < 68 && e.q > 25 && e.q < 70) return m;
+  }
+}
+
+// ---------- Drawing ----------
+const cv = document.getElementById("graph"), ctx = cv.getContext("2d");
+const PAD = { l: 60, r: 20, t: 20, b: 50 };
+const X = q => PAD.l + (q / QTY_MAX) * (cv.width - PAD.l - PAD.r);
+const Y = p => cv.height - PAD.b - (p / PRICE_MAX) * (cv.height - PAD.t - PAD.b);
+
+function line(m, which, color, dashed) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = dashed ? 2.5 : 4; if (dashed) ctx.setLineDash([8, 7]);
+  ctx.beginPath();
+  for (let q = 0; q <= QTY_MAX; q += 1) {
+    const p = which === "D" ? m.a - m.b * q : m.c + m.d * q;
+    if (p < 0 || p > PRICE_MAX) continue;
+    const x = X(q), y = Y(p);
+    q === 0 || ctx.currentPath === undefined ? ctx.lineTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke(); ctx.restore();
+  // label at right end
+  const qEnd = which === "D" ? Math.min(QTY_MAX, m.a / m.b) * 0.92 : Math.min(QTY_MAX, (PRICE_MAX - m.c) / m.d) * 0.95;
+  const pEnd = which === "D" ? m.a - m.b * qEnd : m.c + m.d * qEnd;
+  if (!dashed) { ctx.fillStyle = color; ctx.font = "bold 16px Segoe UI, sans-serif"; ctx.fillText(which === "D" ? "D" : "S", X(qEnd) + 6, Y(pEnd) - 6); }
+}
+
+function dot(m, color, label) {
+  const e = equilibrium(m);
+  ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(e.p)); ctx.lineTo(X(e.q), Y(e.p)); ctx.lineTo(X(e.q), Y(0)); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(e.q), Y(e.p), 7, 0, Math.PI * 2); ctx.fill();
+  if (label) { ctx.font = "bold 13px Segoe UI, sans-serif"; ctx.fillText(label, X(e.q) + 10, Y(e.p) + 18); }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  // grid + axes
+  ctx.strokeStyle = "#eef1f6"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 10; i++) { ctx.beginPath(); ctx.moveTo(X(0), Y(i * 10)); ctx.lineTo(X(QTY_MAX), Y(i * 10)); ctx.stroke(); }
+  ctx.strokeStyle = "#13294b"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(PRICE_MAX)); ctx.lineTo(X(0), Y(0)); ctx.lineTo(X(QTY_MAX), Y(0)); ctx.stroke();
+  ctx.fillStyle = "#13294b"; ctx.font = "600 14px Segoe UI, sans-serif";
+  ctx.fillText("Quantity", X(QTY_MAX) - 60, Y(0) + 36);
+  ctx.save(); ctx.translate(18, Y(PRICE_MAX / 2) + 20); ctx.rotate(-Math.PI / 2); ctx.fillText("Price ($)", 0, 0); ctx.restore();
+  ctx.font = "12px Segoe UI, sans-serif"; ctx.fillStyle = "#5b6578";
+  for (let i = 0; i <= 100; i += 20) ctx.fillText("$" + i, X(0) - 38, Y(i) + 4);
+
+  if (phase === "shift") {
+    line(base, "D", "#2563eb"); line(base, "S", "#d9480f"); dot(base, "#13294b", "E₁");
+  } else {
+    line(base, "D", "#9aa3b2", true); line(base, "S", "#9aa3b2", true); dot(base, "#9aa3b2", "E₁");
+    line(current, "D", "#2563eb"); line(current, "S", "#d9480f");
+    if (phase === "reveal") dot(current, "#1a8f4c", "E₂");
+  }
+  if (guess !== null && phase !== "shift") {
+    ctx.save(); ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(X(0), Y(guess)); ctx.lineTo(X(QTY_MAX), Y(guess)); ctx.stroke();
+    ctx.fillStyle = "#c9a227"; ctx.font = "bold 13px Segoe UI, sans-serif"; ctx.fillText("Your price: $" + guess.toFixed(1), X(QTY_MAX) - 140, Y(guess) - 8); ctx.restore();
+  }
+}
+
+// Smoothly animate the curve shift
+function animateShift(from, to, done) {
+  const start = performance.now(), dur = 700;
+  function frame(t) {
+    const k = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - k, 3);
+    current = { a: from.a + (to.a - from.a) * e, b: from.b, c: from.c + (to.c - from.c) * e, d: from.d };
+    draw();
+    if (k < 1) requestAnimationFrame(frame); else { current = to; draw(); done && done(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- Game flow ----------
+const $ = id => document.getElementById(id);
+const shiftButtons = [...document.querySelectorAll("[data-shift]")];
+const slider = $("priceSlider");
+
+function startGame() {
+  deck = shuffle(SCENARIOS).slice(0, ROUNDS); round = 0; score = 0; streak = 0;
+  $("score").textContent = 0; $("streak").textContent = 0;
+  $("play").innerHTML = playHTML; bind(); nextRound();
+}
+
+function nextRound() {
+  scenario = deck[round]; base = newMarket(); current = base; chosenShift = null; guess = null; phase = "shift";
+  $("roundNum").textContent = round + 1;
+  $("headline").textContent = "📰 " + scenario.headline;
+  $("market").textContent = scenario.market;
+  $("step1").classList.remove("hidden"); $("step2").classList.add("hidden");
+  $("feedback").style.display = "none"; $("nextBtn").classList.add("hidden");
+  document.querySelectorAll("[data-shift]").forEach(b => { b.disabled = false; b.className = ""; });
+  draw();
+}
+
+function pickShift(btn) {
+  chosenShift = btn.dataset.shift;
+  const right = chosenShift === scenario.shift;
+  document.querySelectorAll("[data-shift]").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.shift === scenario.shift) b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+  });
+  const fb = $("feedback");
+  fb.style.display = "block"; fb.className = "feedback " + (right ? "good" : "bad");
+  fb.innerHTML = right ? "<strong>Correct shift! +50</strong> Now find the new price." :
+    "<strong>Not quite.</strong> The correct shift is highlighted in green. Here's what actually happens to the market; now find the new price.";
+  if (right) { streak++; } else { streak = 0; }
+  let pts = right ? 50 : 0; if (right && streak > 3) pts = Math.round(pts * 1.5);
+  addScore(pts);
+  // Always animate the TRUE shift so the player learns from it
+  phase = "price";
+  animateShift(base, applyShift(base, scenario.shift), () => {
+    $("step2").classList.remove("hidden");
+    const e0 = equilibrium(base); slider.value = e0.p.toFixed(1); guess = Number(slider.value); updateTag(); draw();
+  });
+}
+
+function updateTag() { $("priceTag").textContent = "$" + Number(slider.value).toFixed(1); }
+
+function lockPrice() {
+  const e = equilibrium(current), err = Math.abs(guess - e.p);
+  let pts = Math.max(0, Math.round(50 - err * 5));       // lose 5 pts per $1 off
+  if (streak > 3) pts = Math.round(pts * 1.5);
+  addScore(pts);
+  phase = "reveal"; draw();
+  const e0 = equilibrium(base);
+  const pDir = e.p > e0.p ? "rose" : "fell", qDir = e.q > e0.q ? "rose" : "fell";
+  const fb = $("feedback"); fb.style.display = "block";
+  fb.className = "feedback " + (err <= 3 ? "good" : "");
+  fb.innerHTML = `<strong>${err <= 1 ? "Bullseye!" : err <= 3 ? "Close!" : "Off by $" + err.toFixed(1) + "."} +${pts}</strong><br>
+    New equilibrium: <strong>$${e.p.toFixed(1)}</strong> (was $${e0.p.toFixed(1)}). Price ${pDir}, quantity ${qDir}.<br><br>
+    <em>Why:</em> ${scenario.why}`;
+  $("step2").classList.add("hidden");
+  const nb = $("nextBtn"); nb.classList.remove("hidden");
+  nb.textContent = round + 1 >= ROUNDS ? "See final score →" : "Next headline →";
+}
+
+function addScore(pts) {
+  score += pts; $("score").textContent = score; $("streak").textContent = streak;
+}
+
+function endGame() {
+  if (score > best) { best = score; try { localStorage.setItem("marketShockBest", best); } catch (e) {} $("best").textContent = best; }
+  const max = ROUNDS * 100;
+  const grade = score >= max * 0.85 ? "Chief Economist 🏆" : score >= max * 0.65 ? "Fed Analyst 📈" : score >= max * 0.45 ? "Econ Major 📚" : "Intro Student 🌱";
+  $("play").innerHTML = `<div class="final">
+      <div class="round-label">Final score</div>
+      <div class="big">${score}</div>
+      <p>out of roughly ${max} (more with streak bonuses)</p>
+      <h3 style="color:var(--navy)">Rank: ${grade}</h3>
+      <button class="primary" id="again">Play again</button>
+    </div>`;
+  $("again").onclick = startGame;
+}
+
+const playHTML = $("play").innerHTML;
+function bind() {
+  document.querySelectorAll("[data-shift]").forEach(b => b.onclick = () => pickShift(b));
+  $("priceSlider").oninput = e => { guess = Number(e.target.value); updateTag(); draw(); };
+  $("lockPrice").onclick = lockPrice;
+  $("nextBtn").onclick = () => { round++; round >= ROUNDS ? endGame() : nextRound(); };
+}
+startGame();
+</script>
+</body>
+</html>
