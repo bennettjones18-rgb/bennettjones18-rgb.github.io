@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Market Shock! | A Supply &amp; Demand Game</title>
+<title>Cougar Market Shock! | A BYU Supply &amp; Demand Game</title>
 <style>
   :root {
-    --navy: #13294b; --navy-dark: #0b1a33; --navy-light: #1f3d6b;
-    --gold: #c9a227; --paper: #f6f8fb; --ink: #1d2433;
+    --navy: #002E5D; --navy-dark: #001a38; --navy-light: #0062B8;
+    --gold: #0062B8; --paper: #f6f8fb; --ink: #1d2433;
     --demand: #2563eb; --supply: #d9480f; --good: #1a8f4c; --bad: #c0392b;
   }
   * { box-sizing: border-box; }
@@ -42,8 +42,8 @@
   button.correct { background: var(--good); border-color: var(--good); color: #fff; }
   button.wrong { background: var(--bad); border-color: var(--bad); color: #fff; }
   button:disabled { cursor: default; opacity: .9; }
-  .primary { background: var(--gold); border-color: var(--gold); color: var(--navy-dark); width: 100%; margin-top: 14px; padding: 12px; }
-  .primary:hover:not(:disabled) { background: #b38f1f; }
+  .primary { background: var(--gold); border-color: var(--gold); color: #fff; width: 100%; margin-top: 14px; padding: 12px; }
+  .primary:hover:not(:disabled) { background: #004a8c; border-color: #004a8c; }
 
   .slider-row { display: flex; align-items: center; gap: 12px; }
   input[type=range] { flex: 1; accent-color: var(--navy); }
@@ -68,8 +68,8 @@
 <header>
   <div class="wrap">
     <div>
-      <h1>Market Shock!</h1>
-      <p>A supply &amp; demand game. Read the headline, shift the right curve, find the new equilibrium.</p>
+      <h1>Cougar Market Shock! 🐾</h1>
+      <p>A supply &amp; demand game set in Provo. Read the campus headline, shift the right curve, find the new equilibrium.</p>
     </div>
     <a href="scratch.html">← Back to my scratch page</a>
   </div>
@@ -89,12 +89,12 @@
       <span><i style="background:var(--demand)"></i>Demand</span>
       <span><i style="background:var(--supply)"></i>Supply</span>
       <span><i style="background:#9aa3b2"></i>Before the shock</span>
-      <span><i style="background:var(--gold)"></i>Your price guess</span>
+      <span><i style="background:#f2a900"></i>Your price guess</span>
     </div>
   </section>
 
   <section class="panel" id="play">
-    <div class="round-label" id="roundType">Breaking news</div>
+    <div class="round-label" id="roundType">Breaking news from Provo</div>
     <div class="headline" id="headline"></div>
     <div class="market" id="market"></div>
 
@@ -129,45 +129,49 @@
 </div>
 
 <footer>
-  Built by Bennett Jones with help from AI · <a href="scratch.html">Scratch page</a> · <a href="index.html">Professional site</a>
+  Built by Bennett Jones with help from AI · Go Cougs! · <a href="scratch.html">Scratch page</a> · <a href="index.html">Professional site</a>
 </footer>
 
 <script>
 // ---------- Scenario bank ----------
 // shift: D+ / D- / S+ / S-   — each one is a real-world-style headline
 const SCENARIOS = [
-  { market: "Market for oranges", headline: "A hard freeze wipes out a third of Florida's orange groves.", shift: "S-",
-    why: "The freeze destroys productive capacity, so sellers can offer fewer oranges at every price. Supply shifts left: price rises, quantity falls." },
-  { market: "Market for electric cars", headline: "Gas prices jump to $6 a gallon nationwide.", shift: "D+",
-    why: "Gasoline-powered cars and EVs are substitutes. Pricier gas makes EVs more attractive, so demand shifts right: price and quantity both rise." },
-  { market: "Market for smartphones", headline: "A new chip factory cuts the cost of processors in half.", shift: "S+",
-    why: "Cheaper inputs lower production costs, so firms supply more at every price. Supply shifts right: price falls, quantity rises." },
-  { market: "Market for hot dogs at Golden 1 Center", headline: "The Kings move a home game to a 10 a.m. tip-off.", shift: "D-",
-    why: "Fewer fans want a hot dog at breakfast time. A change in tastes/timing shifts demand left: price and quantity both fall." },
-  { market: "Market for ski passes in Utah", headline: "Record snowfall is forecast for the whole season.", shift: "D+",
-    why: "Better expected conditions raise how much skiers value a pass. Demand shifts right: price and quantity both rise." },
-  { market: "Market for wheat", headline: "Government announces a new $1-per-bushel subsidy for wheat farmers.", shift: "S+",
-    why: "A per-unit subsidy lowers producers' effective costs, so supply shifts right: price falls, quantity rises." },
-  { market: "Market for coffee", headline: "A major study links daily coffee to a longer life.", shift: "D+",
-    why: "Good news about a product changes consumer preferences. Demand shifts right: price and quantity both rise." },
-  { market: "Market for beef", headline: "A drought forces ranchers to sell off their herds early, shrinking future cattle supply.", shift: "S-",
-    why: "With fewer cattle available to raise and sell, supply shifts left: price rises, quantity falls." },
-  { market: "Market for butter", headline: "The price of margarine (a substitute) falls by 40%.", shift: "D-",
-    why: "When a substitute gets cheaper, buyers switch to it. Demand for butter shifts left: price and quantity both fall." },
-  { market: "Market for LSAT prep books", headline: "Law school applications surge to an all-time high.", shift: "D+",
-    why: "More test-takers means more buyers in the market. Demand shifts right: price and quantity both rise." },
-  { market: "Market for apartments in Provo", headline: "Three new 500-unit apartment complexes finish construction.", shift: "S+",
-    why: "More units available at every rent level means supply shifts right: rent falls, quantity rented rises." },
-  { market: "Market for steel", headline: "A 25% tariff is placed on imported steel.", shift: "S-",
-    why: "Foreign steel becomes more expensive to sell here, so total supply in the domestic market shifts left: price rises, quantity falls." },
-  { market: "Market for used textbooks", headline: "Professors switch the course to a free online textbook.", shift: "D-",
+  { market: "Market for Cougar Tails at LaVell Edwards Stadium", headline: "BYU football sells out every remaining home game after starting the season 8–0.", shift: "D+",
+    why: "More fans in the stands means more people wanting a Cougar Tail at every price. Demand shifts right: price and quantity both rise." },
+  { market: "Market for BYU Creamery ice cream", headline: "A milk shortage hits Utah dairies, doubling the Creamery's cost of cream.", shift: "S-",
+    why: "Cream is a key input. Higher input costs mean the Creamery is willing to make less ice cream at every price. Supply shifts left: price rises, quantity falls." },
+  { market: "Market for student apartments near campus", headline: "Two new 600-bed BYU-approved housing complexes open on 900 East.", shift: "S+",
+    why: "More beds available at every rent level means supply shifts right: rent falls and more units are rented." },
+  { market: "Market for student apartments near campus", headline: "BYU announces record freshman enrollment for next fall.", shift: "D+",
+    why: "More students need places to live, so more renters want housing at every rent. Demand shifts right: rent and quantity both rise." },
+  { market: "Market for Marriott Center basketball tickets", headline: "BYU men's basketball cracks the AP Top 10 for the first time in years.", shift: "D+",
+    why: "A winning, nationally ranked team makes games more appealing to fans. Demand shifts right: ticket prices and quantity both rise." },
+  { market: "Market for Sundance ski passes", headline: "A dry winter leaves Provo Canyon with almost no natural snow.", shift: "D-",
+    why: "Skiers value a pass less when conditions are bad. Demand shifts left: price and quantity both fall." },
+  { market: "Market for Sundance ski passes", headline: "Sundance installs new snowmaking machines that cut its cost of opening runs.", shift: "S+",
+    why: "Lower costs of operating let the resort offer more ski days at every price. Supply shifts right: price falls, quantity rises." },
+  { market: "Market for rides on the UVX bus", headline: "Downtown Provo parking fees triple overnight.", shift: "D+",
+    why: "Driving and parking is a substitute for taking the bus. When driving gets pricier, more people want bus rides. Demand shifts right." },
+  { market: "Market for food at the Cougareat", headline: "Three new restaurants open just off campus with $5 lunch deals.", shift: "D-",
+    why: "Cheap nearby lunch spots are substitutes for the Cougareat. Demand shifts left: price and quantity both fall." },
+  { market: "Market for BYU football jerseys", headline: "BYU wins the Big 12 and earns a spot in the College Football Playoff.", shift: "D+",
+    why: "A huge season boosts fan enthusiasm. Demand for jerseys shifts right: price and quantity both rise." },
+  { market: "Market for used textbooks at the BYU Store", headline: "Econ professors switch every intro class to a free online textbook.", shift: "D-",
     why: "Students no longer need to buy the book. Demand shifts left: price and quantity both fall." },
-  { market: "Market for avocados", headline: "Avocado growers in Mexico get a bumper crop thanks to perfect weather.", shift: "S+",
-    why: "Great growing conditions raise output at every price. Supply shifts right: price falls, quantity rises." },
-  { market: "Market for gym memberships", headline: "It's January 1st and everyone made a New Year's resolution.", shift: "D+",
-    why: "Seasonal preference changes push demand right: price and quantity both rise." },
-  { market: "Market for airline tickets", headline: "Jet fuel prices double overnight.", shift: "S-",
-    why: "Fuel is a major input. Higher input costs shift supply left: price rises, quantity falls." }
+  { market: "Market for wedding venues in Utah County", headline: "Spring graduation weekend lines up with peak wedding season, and engagements surge.", shift: "D+",
+    why: "More couples want venues on the same dates. Demand shifts right: venue prices and bookings both rise." },
+  { market: "Market for bikes in Provo", headline: "A new factory in Springville starts making bike frames at half the old cost.", shift: "S+",
+    why: "Cheaper production lets sellers offer more bikes at every price. Supply shifts right: price falls, quantity rises." },
+  { market: "Market for Rock Canyon climbing gear", headline: "A rockslide closes Rock Canyon trails for the entire summer.", shift: "D-",
+    why: "With a favorite climbing spot closed, fewer people want gear. Demand shifts left: price and quantity both fall." },
+  { market: "Market for gasoline in Provo", headline: "A refinery fire in Salt Lake shuts down a major fuel supplier for Utah County.", shift: "S-",
+    why: "Less fuel reaches local stations, so supply shifts left: gas prices rise and fewer gallons are sold." },
+  { market: "Market for LSAT prep courses in Provo", headline: "BYU Law moves up 10 spots in national rankings and applications spike.", shift: "D+",
+    why: "More students want to apply to law school and prep for the LSAT. Demand shifts right: price and quantity both rise." },
+  { market: "Market for Y Mountain trail parking", headline: "The city paves a brand-new 300-space trailhead lot.", shift: "S+",
+    why: "More parking spaces available at every price means supply shifts right: parking gets cheaper and more people park." },
+  { market: "Market for BYU women's volleyball tickets", headline: "The Smith Fieldhouse loses 1,000 seats to emergency renovations.", shift: "S-",
+    why: "Fewer seats can be sold at every price. Supply shifts left: ticket prices rise, quantity sold falls." }
 ];
 
 const ROUNDS = 8;
@@ -256,9 +260,9 @@ function draw() {
     if (phase === "reveal") dot(current, "#1a8f4c", "E₂");
   }
   if (guess !== null && phase !== "shift") {
-    ctx.save(); ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 3;
+    ctx.save(); ctx.strokeStyle = "#f2a900"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(X(0), Y(guess)); ctx.lineTo(X(QTY_MAX), Y(guess)); ctx.stroke();
-    ctx.fillStyle = "#c9a227"; ctx.font = "bold 13px Segoe UI, sans-serif"; ctx.fillText("Your price: $" + guess.toFixed(1), X(QTY_MAX) - 140, Y(guess) - 8); ctx.restore();
+    ctx.fillStyle = "#c78a00"; ctx.font = "bold 13px Segoe UI, sans-serif"; ctx.fillText("Your price: $" + guess.toFixed(1), X(QTY_MAX) - 140, Y(guess) - 8); ctx.restore();
   }
 }
 
@@ -346,7 +350,7 @@ function addScore(pts) {
 function endGame() {
   if (score > best) { best = score; try { localStorage.setItem("marketShockBest", best); } catch (e) {} $("best").textContent = best; }
   const max = ROUNDS * 100;
-  const grade = score >= max * 0.85 ? "Chief Economist 🏆" : score >= max * 0.65 ? "Fed Analyst 📈" : score >= max * 0.45 ? "Econ Major 📚" : "Intro Student 🌱";
+  const grade = score >= max * 0.85 ? "Chief Economist of Provo 🏆" : score >= max * 0.65 ? "Marriott School Analyst 📈" : score >= max * 0.45 ? "BYU Econ Major 📚" : "Econ 110 Freshman 🌱";
   $("play").innerHTML = `<div class="final">
       <div class="round-label">Final score</div>
       <div class="big">${score}</div>
